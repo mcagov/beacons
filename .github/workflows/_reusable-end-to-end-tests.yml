@@ -135,7 +135,7 @@ jobs:
         with:
           working-directory: tests
           spec: cypress/endToEnd/*
-          browser: chrome
+          browser: electron
           wait-on: "http://localhost:8080/spring-api/actuator/health"
 
       - uses: actions/upload-artifact@v6
