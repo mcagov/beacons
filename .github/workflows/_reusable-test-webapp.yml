@@ -108,7 +108,7 @@ jobs:
         with:
           working-directory: webapp
           spec: cypress/integration/**/*.spec.ts
-          browser: chrome
+          browser: electron
           start: npm run start
           build: npm run build
           wait-on: "http://localhost:3000"
