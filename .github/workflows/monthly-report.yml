@@ -1,0 +1,63 @@
+name: Monthly Registrations Report
+
+on:
+  schedule:
+    - cron: "1 0 1 * *"
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: Start date (DD-MM-YYYY). Leave both blank for the previous calendar month.
+        type: string
+        required: false
+      end_date:
+        description: End date (DD-MM-YYYY). Leave both blank for the previous calendar month.
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build Docker image
+        run: docker build -t beacons-report registration-automation/
+
+      - name: Generate report
+        env:
+          START_DATE: ${{ github.event.inputs.start_date }}
+          END_DATE: ${{ github.event.inputs.end_date }}
+        run: |
+          args=()
+          if [[ -n "$START_DATE" || -n "$END_DATE" ]]; then
+            if [[ -z "$START_DATE" || -z "$END_DATE" ]]; then
+              echo "::error::Provide both start_date and end_date, or neither"
+              exit 1
+            fi
+            args=(--dates "$START_DATE" "$END_DATE")
+          fi
+
+          mkdir -p output
+          docker run --rm \
+            -e AWS_ACCESS_KEY_ID="$AWS_ACCESS_KEY_ID" \
+            -e AWS_SECRET_ACCESS_KEY="$AWS_SECRET_ACCESS_KEY" \
+            -e AWS_REGION="${{ secrets.AWS_REGION }}" \
+            -e LOG_GROUP="${{ secrets.LOG_GROUP }}" \
+            -e OUTPUT_DIR=/output \
+            -v "$GITHUB_WORKSPACE/output:/output" \
+            beacons-report "${args[@]}"
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: registrations-report
+          path: output/*.pdf
+          if-no-files-found: error
+          retention-days: 90
