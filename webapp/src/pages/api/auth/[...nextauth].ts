@@ -1,6 +1,7 @@
 import NextAuth, { NextAuthOptions } from "next-auth";
 import AzureADB2CProvider from "next-auth/providers/azure-ad-b2c";
 import CredentialsProvider from "next-auth/providers/credentials";
+import { AccountPageURLs } from "../../../lib/urls";
 import { toArray } from "../../../lib/utils";
 import {
   isLocalAuthEnabled,
@@ -86,6 +87,10 @@ const options: NextAuthOptions = {
     },
   },
   cookies: isLocalAuthEnabled() ? {} : callbackUrlCookie,
+  pages: {
+    signIn: AccountPageURLs.signIn,
+    error: AccountPageURLs.signIn,
+  },
 };
 
 export default NextAuth(options);
