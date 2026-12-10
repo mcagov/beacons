@@ -1,5 +1,5 @@
 import { GetServerSideProps } from "next";
-import { signIn } from "next-auth/react";
+import { getSession, signIn } from "next-auth/react";
 import React, { FunctionComponent, useEffect, useState, type JSX } from "react";
 import { Button } from "../../components/Button";
 import { FormErrorSummary } from "../../components/ErrorSummary";
@@ -32,7 +32,7 @@ const RedirectToB2C: FunctionComponent<{ callbackUrl: string }> = ({
 }): JSX.Element => {
   useEffect(() => {
     signIn("azureb2c", { callbackUrl });
-  });
+  }, [callbackUrl]);
   return <></>;
 };
 
@@ -110,7 +110,14 @@ const LocalSignInForm: FunctionComponent<{ callbackUrl: string }> = ({
   );
 };
 
-export const getServerSideProps: GetServerSideProps = async () => {
+export const getServerSideProps: GetServerSideProps = async (context) => {
+  const session = await getSession(context);
+  if (session) {
+    return {
+      redirect: { destination: AccountPageURLs.accountHome, permanent: false },
+    };
+  }
+
   const callbackUrl = process.env.NEXTAUTH_URL + AccountPageURLs.accountHome;
   return { props: { callbackUrl, localAuthEnabled: isLocalAuthEnabled() } };
 };
