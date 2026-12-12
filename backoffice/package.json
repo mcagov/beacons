@@ -30,7 +30,7 @@
     "@types/react-dom": "^17.0.9",
     "@types/react-router-dom": "^5.1.8",
     "axios": "^1.20.0",
-    "css-select": "^5.1.0",
+    "css-select": "^7.0.0",
     "date-fns": "^4.1.0",
     "formik": "^2.2.9",
     "inflected": "^2.1.0",
