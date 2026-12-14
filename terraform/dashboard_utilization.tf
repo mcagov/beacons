@@ -64,7 +64,7 @@ resource "aws_cloudwatch_dashboard" "utilization" {
           "properties": {
               "view": "singleValue",
               "metrics": [
-                  [ "AWS/ES", "SearchableDocuments", "DomainName", "${aws_elasticsearch_domain.opensearch.domain_name}", "ClientId", "${data.aws_caller_identity.current.account_id}" ]
+                  [ "AWS/ES", "SearchableDocuments", "DomainName", "${var.enable_opensearch ? aws_elasticsearch_domain.opensearch[0].domain_name : "disabled"}", "ClientId", "${data.aws_caller_identity.current.account_id}" ]
               ],
               "region": "${data.aws_region.current.name}",
               "title": "OpenSearch - Searchable documents"
@@ -80,7 +80,7 @@ resource "aws_cloudwatch_dashboard" "utilization" {
               "view": "timeSeries",
               "stacked": false,
               "metrics": [
-                  [ "AWS/ES", "DeletedDocuments", "DomainName", "${aws_elasticsearch_domain.opensearch.domain_name}", "ClientId", "${data.aws_caller_identity.current.account_id}" ]
+                  [ "AWS/ES", "DeletedDocuments", "DomainName", "${var.enable_opensearch ? aws_elasticsearch_domain.opensearch[0].domain_name : "disabled"}", "ClientId", "${data.aws_caller_identity.current.account_id}" ]
               ],
               "region": "${data.aws_region.current.name}",
               "title": "OpenSearch - DeletedDocuments"
@@ -96,7 +96,7 @@ resource "aws_cloudwatch_dashboard" "utilization" {
               "view": "timeSeries",
               "stacked": false,
               "metrics": [
-                  [ "AWS/ES", "WriteThroughput", "DomainName", "${aws_elasticsearch_domain.opensearch.domain_name}", "ClientId", "${data.aws_caller_identity.current.account_id}" ]
+                  [ "AWS/ES", "WriteThroughput", "DomainName", "${var.enable_opensearch ? aws_elasticsearch_domain.opensearch[0].domain_name : "disabled"}", "ClientId", "${data.aws_caller_identity.current.account_id}" ]
               ],
               "region": "${data.aws_region.current.name}",
               "title": "OpenSearch - WriteThroughput"
