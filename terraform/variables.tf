@@ -301,6 +301,12 @@ variable "alert_pagerduty_integration_url" {
   type        = string
   description = " The Integration URL to which CloudWatch alerts should be sent for PagerDuty"
 }
+variable "enable_opensearch" {
+  type        = bool
+  description = "Whether to deploy OpenSearch and its proxy. Set to false to skip all OpenSearch resources."
+  default     = true
+}
+
 variable "opensearch_master_user_name" {
   type        = string
   description = "Master username for opensearch"

@@ -34,6 +34,7 @@ api_service_minimum_task_count          = 1
 webapp_minimum_task_count               = 1
 public_fqdn                             = "dev.register-406-beacons.service.gov.uk"
 gov_notify_feedback_email_address       = "beacons_test_feedback@mailsac.com"
+enable_opensearch                       = false
 opensearch_dedicated_master_type        = "t3.small.elasticsearch"
 opensearch_instance_type                = "t3.small.elasticsearch"
 opensearch_master_node_count            = 3

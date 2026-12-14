@@ -38,14 +38,14 @@ resource "aws_db_subnet_group" "db" {
 }
 
 resource "aws_subnet" "opensearch" {
-  count             = var.az_count
+  count             = var.enable_opensearch ? var.az_count : 0
   vpc_id            = aws_vpc.main.id
   cidr_block        = cidrsubnet(aws_vpc.main.cidr_block, 8, (4 * var.az_count) + count.index)
   availability_zone = data.aws_availability_zones.available.names[count.index]
 }
 
 resource "aws_subnet" "opensearch_proxy" {
-  count             = var.az_count
+  count             = var.enable_opensearch ? var.az_count : 0
   vpc_id            = aws_vpc.main.id
   cidr_block        = cidrsubnet(aws_vpc.main.cidr_block, 8, (5 * var.az_count) + count.index)
   availability_zone = data.aws_availability_zones.available.names[count.index]
@@ -94,7 +94,7 @@ resource "aws_route_table_association" "app" {
 
 # Permit opensearch_proxy to access ECR
 resource "aws_route_table_association" "opensearch_proxy" {
+  count          = var.enable_opensearch ? var.az_count : 0
   route_table_id = element(aws_route_table.private.*.id, count.index)
-  count          = var.az_count
   subnet_id      = element(aws_subnet.opensearch_proxy.*.id, count.index)
 }

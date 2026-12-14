@@ -14,6 +14,7 @@ import org.springframework.batch.item.ItemReader;
 import org.springframework.batch.item.ItemWriter;
 import org.springframework.batch.item.database.JpaPagingItemReader;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.task.SimpleAsyncTaskExecutor;
@@ -26,6 +27,11 @@ import uk.gov.mca.beacons.api.search.jobs.listener.JobExecutionLoggingListener;
 
 @Configuration
 @EnableBatchProcessing
+@ConditionalOnProperty(
+  name = "opensearch.enabled",
+  havingValue = "true",
+  matchIfMissing = true
+)
 public class ReindexSearchJobConfiguration {
 
   private final JobBuilderFactory jobBuilderFactory;

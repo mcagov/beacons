@@ -22,34 +22,32 @@ resource "aws_iam_role_policy_attachment" "ecs_task_execution_role" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
 }
 
-resource "aws_iam_policy" "secret_manager_access" {
-  name   = "${terraform.workspace}-secret-manager-access"
-  policy = <<EOF
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Effect": "Allow",
-      "Action": [
-        "secretsmanager:GetSecretValue",
-        "kms:Decrypt"
-      ],
-      "Resource": [
-        "${aws_secretsmanager_secret.db_password.arn}",
-        "${aws_secretsmanager_secret.gov_notify_api_key.arn}",
-        "${aws_secretsmanager_secret.webapp_client_secret.arn}",
-        "${aws_secretsmanager_secret.webapp_b2c_client_secret.arn}",
-        "${aws_secretsmanager_secret.webapp_next_auth_jwt_secret.arn}",
-        "${aws_secretsmanager_secret.opensearch_master_user_name.arn}",
-        "${aws_secretsmanager_secret.opensearch_master_password.arn}",
-        "${aws_secretsmanager_secret.opensearch_application_user_name.arn}",
-        "${aws_secretsmanager_secret.opensearch_application_password.arn}",
-        "${aws_secretsmanager_secret.opensearch_application_credentials_base64.arn}"
-      ]
-    }
-  ]
+locals {
+  opensearch_secret_arns = var.enable_opensearch ? [
+    aws_secretsmanager_secret.opensearch_master_user_name[0].arn,
+    aws_secretsmanager_secret.opensearch_master_password[0].arn,
+    aws_secretsmanager_secret.opensearch_application_user_name[0].arn,
+    aws_secretsmanager_secret.opensearch_application_password[0].arn,
+    aws_secretsmanager_secret.opensearch_application_credentials_base64[0].arn,
+  ] : []
 }
-EOF
+
+resource "aws_iam_policy" "secret_manager_access" {
+  name = "${terraform.workspace}-secret-manager-access"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Action = ["secretsmanager:GetSecretValue", "kms:Decrypt"]
+      Resource = concat([
+        aws_secretsmanager_secret.db_password.arn,
+        aws_secretsmanager_secret.gov_notify_api_key.arn,
+        aws_secretsmanager_secret.webapp_client_secret.arn,
+        aws_secretsmanager_secret.webapp_b2c_client_secret.arn,
+        aws_secretsmanager_secret.webapp_next_auth_jwt_secret.arn,
+      ], local.opensearch_secret_arns)
+    }]
+  })
 }
 
 resource "aws_iam_role_policy_attachment" "secret_manager_access" {

@@ -186,7 +186,7 @@ resource "aws_ecs_task_definition" "service" {
         sourceVolume : aws_efs_file_system.service-filesystem.creation_token
       }
     ],
-    environment : [
+    environment : concat([
       {
         name : "SPRING_DATASOURCE_URL",
         value : "jdbc:postgresql://${aws_db_instance.postgres.endpoint}/${var.db_name}?sslmode=require"
@@ -220,12 +220,12 @@ resource "aws_ecs_task_definition" "service" {
         value : "api://${var.service_azure_ad_api_id}"
       },
       {
-        name : "OPENSEARCH_ENDPOINT",
-        value : aws_elasticsearch_domain.opensearch.endpoint
+        name : "OPENSEARCH_ENABLED",
+        value : tostring(var.enable_opensearch)
       },
       {
         name : "OPENSEARCH_USER",
-        value : var.opensearch_master_user_name
+        value : var.enable_opensearch ? var.opensearch_master_user_name : ""
       },
       {
         name : "MICROSOFT_GRAPH_CLIENT_ID",
@@ -243,7 +243,10 @@ resource "aws_ecs_task_definition" "service" {
         name : "MICROSOFT_GRAPH_B2C_TENANT_NAME",
         value : var.microsoft_graph_b2c_tenant_name
       }
-    ],
+      ], var.enable_opensearch ? [{
+        name : "OPENSEARCH_ENDPOINT",
+        value : aws_elasticsearch_domain.opensearch[0].endpoint
+    }] : []),
     logConfiguration : {
       "logDriver" : "awslogs",
       "options" : {
@@ -252,16 +255,15 @@ resource "aws_ecs_task_definition" "service" {
         "awslogs-stream-prefix" : "service"
       }
     },
-    secrets : [
+    secrets : concat([
       {
         name : "SPRING_DATASOURCE_PASSWORD",
         valueFrom : aws_secretsmanager_secret.db_password.arn
-      },
-      {
-        name : "OPENSEARCH_PASSWORD",
-        valueFrom : aws_secretsmanager_secret.opensearch_master_password.arn
       }
-    ],
+      ], var.enable_opensearch ? [{
+        name : "OPENSEARCH_PASSWORD",
+        valueFrom : aws_secretsmanager_secret.opensearch_master_password[0].arn
+    }] : []),
     healthCheck : {
       startPeriod : 30,
       retries : 6,

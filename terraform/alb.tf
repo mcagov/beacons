@@ -147,6 +147,7 @@ resource "aws_lb_listener_rule" "backoffice" {
 * data.
 */
 resource "aws_lb_listener_rule" "opensearch_search_proxy" {
+  count        = var.enable_opensearch ? 1 : 0
   listener_arn = aws_alb_listener.front_end_ssl.arn
 
   /**
@@ -168,7 +169,7 @@ resource "aws_lb_listener_rule" "opensearch_search_proxy" {
 
   action {
     type             = "forward"
-    target_group_arn = aws_alb_target_group.opensearch_proxy.arn
+    target_group_arn = aws_alb_target_group.opensearch_proxy[0].arn
   }
 
   condition {
@@ -182,6 +183,7 @@ resource "aws_lb_listener_rule" "opensearch_search_proxy" {
 * Identical rule to opensearch_search_proxy, but on the search.* subdomain to allow OpenSearch Dashboards a clean path
 */
 resource "aws_lb_listener_rule" "opensearch_dashboards_proxy" {
+  count        = var.enable_opensearch ? 1 : 0
   listener_arn = aws_alb_listener.front_end_ssl.arn
 
   action {
@@ -199,7 +201,7 @@ resource "aws_lb_listener_rule" "opensearch_dashboards_proxy" {
 
   action {
     type             = "forward"
-    target_group_arn = aws_alb_target_group.opensearch_proxy.arn
+    target_group_arn = aws_alb_target_group.opensearch_proxy[0].arn
   }
 
   condition {
@@ -210,6 +212,7 @@ resource "aws_lb_listener_rule" "opensearch_dashboards_proxy" {
 }
 
 resource "aws_alb_target_group" "opensearch_proxy" {
+  count                = var.enable_opensearch ? 1 : 0
   name                 = "${terraform.workspace}-opensearch-proxy-tg"
   port                 = 80
   protocol             = "HTTP"

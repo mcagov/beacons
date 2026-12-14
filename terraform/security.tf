@@ -94,6 +94,7 @@ resource "aws_security_group" "db" {
 }
 
 resource "aws_security_group" "opensearch" {
+  count       = var.enable_opensearch ? 1 : 0
   name        = "${terraform.workspace}-beacons-opensearch-security-group"
   description = "Allows inbound access from ECS tasks only"
   vpc_id      = aws_vpc.main.id
@@ -114,6 +115,7 @@ resource "aws_security_group" "opensearch" {
 }
 
 resource "aws_security_group" "opensearch_proxy" {
+  count       = var.enable_opensearch ? 1 : 0
   name        = "${terraform.workspace}-beacons-opensearch-proxy-security-group"
   description = "Allows inbound access from the public Internet"
   vpc_id      = aws_vpc.main.id

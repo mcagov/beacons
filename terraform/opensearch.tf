@@ -22,6 +22,7 @@ locals {
 }
 
 resource "aws_elasticsearch_domain" "opensearch" {
+  count                 = var.enable_opensearch ? 1 : 0
   domain_name           = local.opensearch_domain_name
   elasticsearch_version = "OpenSearch_1.1"
 
@@ -60,8 +61,8 @@ resource "aws_elasticsearch_domain" "opensearch" {
   }
 
   vpc_options {
-    security_group_ids = [aws_security_group.opensearch.id]
-    subnet_ids         = aws_subnet.opensearch.*.id
+    security_group_ids = [aws_security_group.opensearch[0].id]
+    subnet_ids         = aws_subnet.opensearch[*].id
   }
 
   encrypt_at_rest {
@@ -100,6 +101,7 @@ CONFIG
 
 # Policy to allow OpenSearch service to publish cloudwatch logs.
 resource "aws_cloudwatch_log_resource_policy" "opensearch" {
+  count       = var.enable_opensearch ? 1 : 0
   policy_name = "opensearch"
 
   policy_document = <<CONFIG

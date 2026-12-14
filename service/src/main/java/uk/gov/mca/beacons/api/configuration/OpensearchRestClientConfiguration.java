@@ -3,6 +3,7 @@ package uk.gov.mca.beacons.api.configuration;
 import lombok.extern.slf4j.Slf4j;
 import org.elasticsearch.client.RestHighLevelClient;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -18,6 +19,11 @@ import org.springframework.retry.annotation.Retryable;
 
 @Slf4j
 @Configuration
+@ConditionalOnProperty(
+  name = "opensearch.enabled",
+  havingValue = "true",
+  matchIfMissing = true
+)
 @EnableElasticsearchRepositories(
   basePackages = "uk.gov.mca.beacons.api.search.repositories"
 )

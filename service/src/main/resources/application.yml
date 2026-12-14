@@ -10,6 +10,7 @@ spring:
       basePath: spring-api
   flyway:
     baseline-on-migrate: true
+    validate-on-migrate: false
   jpa:
     hibernate:
       ddl-auto: none
@@ -55,6 +56,7 @@ beacons:
     allowedOrigins: ${BEACONS_CORS_ALLOWED_ORIGINS:*}
 
 opensearch:
+  enabled: ${OPENSEARCH_ENABLED:true}
   source:
     host: ${OPENSEARCH_ENDPOINT:localhost}
     port: 443

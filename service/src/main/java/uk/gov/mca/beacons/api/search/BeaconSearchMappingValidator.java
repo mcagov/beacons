@@ -3,6 +3,7 @@ package uk.gov.mca.beacons.api.search;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.data.elasticsearch.core.IndexOperations;
 import org.springframework.stereotype.Component;
@@ -10,6 +11,11 @@ import uk.gov.mca.beacons.api.search.documents.BeaconSearchDocument;
 
 @Component
 @Slf4j
+@ConditionalOnProperty(
+  name = "opensearch.enabled",
+  havingValue = "true",
+  matchIfMissing = true
+)
 public class BeaconSearchMappingValidator {
 
   private final ObjectMapper objectMapper = new ObjectMapper();

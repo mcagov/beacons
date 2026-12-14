@@ -1,12 +1,15 @@
 data "aws_ecr_repository" "opensearch_proxy" {
-  name = "opensearch-proxy"
+  count = var.enable_opensearch ? 1 : 0
+  name  = "opensearch-proxy"
 }
 
 resource "aws_ecs_cluster" "opensearch_proxy" {
-  name = "${terraform.workspace}-opensearch-proxy-cluster"
+  count = var.enable_opensearch ? 1 : 0
+  name  = "${terraform.workspace}-opensearch-proxy-cluster"
 }
 
 resource "aws_ecs_task_definition" "opensearch_proxy" {
+  count                    = var.enable_opensearch ? 1 : 0
   family                   = "${terraform.workspace}-opensearch-proxy-task"
   execution_role_arn       = aws_iam_role.ecs_task_execution_role.arn
   network_mode             = "awsvpc"
@@ -15,7 +18,7 @@ resource "aws_ecs_task_definition" "opensearch_proxy" {
   memory                   = var.webapp_fargate_memory
   container_definitions = jsonencode([{
     name : "opensearch-proxy",
-    image : "${data.aws_ecr_repository.opensearch_proxy.repository_url}:${var.opensearch_proxy_image_tag}",
+    image : "${data.aws_ecr_repository.opensearch_proxy[0].repository_url}:${var.opensearch_proxy_image_tag}",
     portMappings : [
       {
         containerPort : 80
@@ -25,7 +28,7 @@ resource "aws_ecs_task_definition" "opensearch_proxy" {
     environment : [
       {
         name : "OPENSEARCH_DOMAIN",
-        value : aws_elasticsearch_domain.opensearch.endpoint
+        value : aws_elasticsearch_domain.opensearch[0].endpoint
       },
       {
         name : "PERMITTED_ORIGIN",
@@ -47,23 +50,23 @@ resource "aws_ecs_task_definition" "opensearch_proxy" {
     secrets : [
       {
         name : "MASTER_USER",
-        valueFrom : aws_secretsmanager_secret.opensearch_master_user_name.arn
+        valueFrom : aws_secretsmanager_secret.opensearch_master_user_name[0].arn
       },
       {
         name : "MASTER_PASSWORD",
-        valueFrom : aws_secretsmanager_secret.opensearch_master_password.arn
+        valueFrom : aws_secretsmanager_secret.opensearch_master_password[0].arn
       },
       {
         name : "APPLICATION_CREDENTIALS_BASE64",
-        valueFrom : aws_secretsmanager_secret.opensearch_application_credentials_base64.arn
+        valueFrom : aws_secretsmanager_secret.opensearch_application_credentials_base64[0].arn
       },
       {
         name : "APPLICATION_USERNAME",
-        valueFrom : aws_secretsmanager_secret.opensearch_application_user_name.arn
+        valueFrom : aws_secretsmanager_secret.opensearch_application_user_name[0].arn
       },
       {
         name : "APPLICATION_PASSWORD",
-        valueFrom : aws_secretsmanager_secret.opensearch_application_password.arn
+        valueFrom : aws_secretsmanager_secret.opensearch_application_password[0].arn
       },
     ],
     healthCheck : {
@@ -74,9 +77,10 @@ resource "aws_ecs_task_definition" "opensearch_proxy" {
 }
 
 resource "aws_ecs_service" "opensearch_proxy" {
+  count                             = var.enable_opensearch ? 1 : 0
   name                              = "${terraform.workspace}-opensearch-proxy"
-  cluster                           = aws_ecs_cluster.opensearch_proxy.id
-  task_definition                   = aws_ecs_task_definition.opensearch_proxy.arn
+  cluster                           = aws_ecs_cluster.opensearch_proxy[0].id
+  task_definition                   = aws_ecs_task_definition.opensearch_proxy[0].arn
   desired_count                     = 1
   launch_type                       = "FARGATE"
   platform_version                  = "1.4.0"
@@ -84,21 +88,20 @@ resource "aws_ecs_service" "opensearch_proxy" {
   wait_for_steady_state             = true
 
   network_configuration {
-    security_groups = [aws_security_group.opensearch_proxy.id]
-    subnets         = aws_subnet.opensearch_proxy.*.id
+    security_groups = [aws_security_group.opensearch_proxy[0].id]
+    subnets         = aws_subnet.opensearch_proxy[*].id
   }
 
   load_balancer {
-    target_group_arn = aws_alb_target_group.opensearch_proxy.arn
+    target_group_arn = aws_alb_target_group.opensearch_proxy[0].arn
     container_name   = "opensearch-proxy"
     container_port   = 80
   }
 
   service_registries {
-    registry_arn = aws_service_discovery_service.opensearch_proxy.arn
+    registry_arn = aws_service_discovery_service.opensearch_proxy[0].arn
   }
 
-  # OpenSearch proxy start up script creates a new user. There is, therefore, a dependency on the OpenSearch domain.
   depends_on = [aws_iam_role_policy_attachment.ecs_task_execution_role, aws_elasticsearch_domain.opensearch]
 
   lifecycle {
@@ -107,7 +110,8 @@ resource "aws_ecs_service" "opensearch_proxy" {
 }
 
 resource "aws_service_discovery_service" "opensearch_proxy" {
-  name = "opensearch_proxy"
+  count = var.enable_opensearch ? 1 : 0
+  name  = "opensearch_proxy"
 
   dns_config {
     namespace_id   = aws_service_discovery_private_dns_namespace.private_dns.id
