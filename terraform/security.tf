@@ -103,7 +103,7 @@ resource "aws_security_group" "opensearch" {
     protocol        = "tcp"
     from_port       = 443
     to_port         = 443
-    security_groups = flatten([aws_security_group.ecs_tasks[*].id, aws_security_group.opensearch_proxy[*].id])
+    security_groups = flatten([aws_security_group.ecs_tasks[*].id, var.enable_opensearch ? aws_security_group.opensearch_proxy[*].id : []])
   }
 
   egress {
@@ -152,7 +152,7 @@ resource "aws_security_group" "vpc_endpoints" {
     protocol        = "tcp"
     from_port       = 443
     to_port         = 443
-    security_groups = flatten([aws_security_group.ecs_tasks[*].id, aws_security_group.opensearch_proxy[*].id])
+    security_groups = flatten([aws_security_group.ecs_tasks[*].id, var.enable_opensearch ? aws_security_group.opensearch_proxy[*].id : []])
   }
 
   egress {
