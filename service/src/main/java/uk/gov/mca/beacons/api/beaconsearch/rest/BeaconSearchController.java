@@ -71,6 +71,24 @@ public class BeaconSearchController {
     }
   }
 
+  @GetMapping("/full-text")
+  @Operation(summary = "Full-text search across all beacon fields (paginated)")
+  public ResponseEntity<Page<BeaconSearchEntity>> findBeaconsByTerm(
+    @RequestParam(required = false, defaultValue = "") String term,
+    Pageable pageable
+  ) {
+    try {
+      Page<BeaconSearchEntity> results =
+        beaconSpecificationSearchService.findBeaconsByTerm(term, pageable);
+      return ResponseEntity.ok(results);
+    } catch (Exception ex) {
+      log.error("Failed to fetch beacons by term", ex);
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
+        Page.empty()
+      );
+    }
+  }
+
   @GetMapping("/find-all-by-account-holder-and-email")
   @Operation(
     summary = "Find all beacons for an account holder or by migrated email"

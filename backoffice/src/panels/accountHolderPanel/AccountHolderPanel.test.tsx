@@ -9,6 +9,7 @@ describe("Account Holder Summary Panel", () => {
 
   beforeEach(() => {
     beaconsGatewayDouble = {
+      findBeaconsByTerm: jest.fn(),
       getBeacon: jest.fn().mockResolvedValue(beaconFixture),
       getAllBeacons: jest.fn(),
       updateBeacon: jest.fn(),

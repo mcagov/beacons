@@ -18,7 +18,15 @@ export type GetAllBeaconsFilters = Partial<
 
 export type GetAllBeaconsSort = [keyof BeaconRowData, "asc" | "desc"] | null;
 
+export interface BeaconSearchPage {
+  content: any[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+}
+
 export interface IBeaconsGateway {
+  findBeaconsByTerm: (term: string, page?: number) => Promise<BeaconSearchPage>;
   getAllBeacons: (
     term: string,
     filters: GetAllBeaconsFilters,

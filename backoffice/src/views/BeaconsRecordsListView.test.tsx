@@ -27,6 +27,7 @@ describe("<BeaconRecordsListView />", () => {
 
   beforeEach(() => {
     beaconsGatewayDouble = {
+      findBeaconsByTerm: jest.fn(),
       getAllBeacons: jest.fn().mockResolvedValue(beaconSearchResultFixture),
       getBeacon: jest.fn(),
       updateBeacon: jest.fn(),

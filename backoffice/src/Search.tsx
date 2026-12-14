@@ -15,7 +15,7 @@ export function Search({
     case "default":
       return (
         <SearchErrorBoundary>
-          <DefaultSearchView />
+          <DefaultSearchView beaconsGateway={beaconsGateway} />
         </SearchErrorBoundary>
       );
     case "advanced":

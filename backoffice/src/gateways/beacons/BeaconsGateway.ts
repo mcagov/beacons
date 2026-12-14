@@ -8,6 +8,7 @@ import { IBeaconRequestMapper } from "gateways/mappers/BeaconRequestMapper";
 import { IBeaconResponseMapper } from "gateways/mappers/BeaconResponseMapper";
 import { logToServer } from "../../utils/logger";
 import {
+  BeaconSearchPage,
   GetAllBeaconsFilters,
   GetAllBeaconsSort,
   IBeaconsGateway,
@@ -26,6 +27,21 @@ export class BeaconsGateway implements IBeaconsGateway {
     this._beaconRequestMapper = beaconRequestMapper;
     this._beaconResponseMapper = beaconResponseMapper;
     this._authGateway = authGateway;
+  }
+
+  public async findBeaconsByTerm(
+    term: string,
+    page: number = 0,
+  ): Promise<BeaconSearchPage> {
+    try {
+      const response = await this._makeGetRequest(
+        `/search/beacons/full-text?term=${encodeURIComponent(term)}&size=5&page=${page}`,
+      );
+      return response.data;
+    } catch (e) {
+      logToServer.error(e);
+      throw e;
+    }
   }
 
   public async getAllBeacons(

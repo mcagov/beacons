@@ -1,139 +1,160 @@
 import {
-  DataSearch,
-  ReactiveBase,
-  ReactiveList,
-} from "@appbaseio/reactivesearch";
-import { Alert, Box, Paper } from "@mui/material";
-import { Theme } from "@mui/material/styles";
-import createStyles from "@mui/styles/createStyles";
-import makeStyles from "@mui/styles/makeStyles";
-import React from "react";
-import { ErrorState } from "../components/dataPanel/PanelErrorState";
-import { LoadingState } from "../components/dataPanel/PanelLoadingState";
+  Alert,
+  Box,
+  Pagination,
+  Paper,
+  TextField,
+  Typography,
+} from "@mui/material";
+import { IBeaconsGateway } from "gateways/beacons/IBeaconsGateway";
+import React, { useCallback, useEffect, useState } from "react";
 import { PageContent } from "../components/layout/PageContent";
 import { ResultCard } from "../components/search/result/ResultCard";
 import { WhatCanISearchFor } from "../components/search/WhatCanISearchFor";
-import {
-  BeaconSearchItem,
-  parseBeaconSearchItem,
-} from "../entities/BeaconSearch";
-import { logToServer } from "../utils/logger";
-import { searchUrl } from "../utils/urls";
+import { BeaconSearchResult } from "../entities/BeaconSearch";
 
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      flexGrow: 1,
-    },
-    paper: {
-      padding: theme.spacing(2),
-    },
-  }),
-);
+function splitCsv(value: string | null | undefined): string[] {
+  if (!value) return [];
+  return value.split(", ").filter(Boolean);
+}
 
-type ConnectionStatus =
-  | { status: "OK" }
-  | { status: "ERROR"; error: string }
-  | { status: "PENDING"; retryCount: number };
+function toBeaconSearchResult(item: any): BeaconSearchResult {
+  return {
+    _id: item.id,
+    hexId: item.hexId ?? null,
+    isLegacy: item.legacy ?? item.beaconType === "LEGACY_BEACON",
+    beaconStatus: item.beaconStatus,
+    cospasSarsatNumber: item.cospasSarsatNumber ?? null,
+    createdDate: new Date(item.createdDate),
+    lastModifiedDate: new Date(item.lastModifiedDate),
+    referenceNumber: null,
+    vesselNames: splitCsv(item.vesselNames),
+    vesselMmsiNumbers: splitCsv(item.vesselMmsiNumbers),
+    vesselCallsigns: splitCsv(item.vesselCallsigns),
+    aircraftRegistrationMarks: splitCsv(item.registrationMarks),
+    aircraft24bitHexAddresses: splitCsv(item.aircraft24bitHexAddresses),
+    beaconOwner: null,
+    beaconUses: splitCsv(item.useEnvironments).map((e) => ({
+      environment: e,
+      activity: null,
+      callsign: null,
+      purpose: null,
+      vesselName: null,
+      aircraftRegistrationMark: null,
+      mmsi: null,
+    })),
+  };
+}
 
-const useConnectToOpenSearch = (): ConnectionStatus => {
-  const [connectionStatus, setConnectionStatus] =
-    React.useState<ConnectionStatus>({ status: "PENDING", retryCount: 0 });
+function useBeaconSearch(
+  term: string,
+  page: number,
+  beaconsGateway: IBeaconsGateway,
+): {
+  results: BeaconSearchResult[];
+  totalElements: number;
+  totalPages: number;
+  error: string | null;
+} {
+  const [results, setResults] = useState<BeaconSearchResult[]>([]);
+  const [totalElements, setTotalElements] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [error, setError] = useState<string | null>(null);
 
-  React.useEffect(() => {
-    if (connectionStatus.status === "PENDING") {
-      fetch(searchUrl(window.location.hostname) + "_cluster/health", {
-        redirect: "follow",
-      })
-        .then(() => {
-          setConnectionStatus({ status: "OK" });
-        })
-        .catch((e) => {
-          logToServer.error(e);
-          setConnectionStatus((connectionStatus) => {
-            if (
-              connectionStatus.status === "PENDING" &&
-              connectionStatus.retryCount < 10
-            ) {
-              return {
-                status: "PENDING",
-                retryCount: connectionStatus.retryCount + 1,
-              };
-            } else {
-              return { status: "ERROR", error: JSON.stringify(e) };
-            }
-          });
-        });
+  useEffect(() => {
+    if (!term.trim()) {
+      setResults([]);
+      setTotalElements(0);
+      setTotalPages(0);
+      setError(null);
+      return;
     }
-  }, [connectionStatus]);
+    beaconsGateway
+      .findBeaconsByTerm(term, page)
+      .then((data) => {
+        setResults((data.content ?? []).map(toBeaconSearchResult));
+        setTotalElements(data.totalElements ?? 0);
+        setTotalPages(data.totalPages ?? 0);
+        setError(null);
+      })
+      .catch((e) => setError(String(e)));
+  }, [term, page, beaconsGateway]);
 
-  return connectionStatus;
-};
+  return { results, totalElements, totalPages, error };
+}
 
-export function DefaultSearchView(): JSX.Element {
-  const classes = useStyles();
+export function DefaultSearchView({
+  beaconsGateway,
+}: {
+  beaconsGateway: IBeaconsGateway;
+}): JSX.Element {
+  const [inputValue, setInputValue] = useState("");
+  const [debouncedTerm, setDebouncedTerm] = useState("");
+  const [page, setPage] = useState(0);
 
-  const connectionStatus = useConnectToOpenSearch();
+  const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setInputValue(e.target.value);
+    setPage(0);
+  }, []);
 
-  if (connectionStatus.status === "ERROR") {
-    return <ErrorState message={"Failed to connect to OpenSearch"} />;
-  }
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedTerm(inputValue), 300);
+    return () => clearTimeout(timer);
+  }, [inputValue]);
 
-  if (connectionStatus.status === "PENDING") {
-    return <LoadingState />;
-  }
+  const { results, totalElements, totalPages, error } = useBeaconSearch(
+    debouncedTerm,
+    page,
+    beaconsGateway,
+  );
+
+  const from = totalElements === 0 ? 0 : page * 5 + 1;
+  const to = Math.min((page + 1) * 5, totalElements);
 
   return (
-    <div className={classes.root}>
+    <div style={{ flexGrow: 1 }}>
       <PageContent>
-        <Paper className={classes.paper}>
-          <ReactiveBase
-            app="beacon_search"
-            url={searchUrl(window.location.hostname)}
-            enableAppbase={false}
-          >
-            <DataSearch
-              componentId="searchbox"
-              dataField={[
-                "hexId",
-                "cospasSarsatNumber",
-                "vesselMmsiNumbers",
-                "vesselNames",
-                "vesselCallsigns",
-                "aircraftRegistrationMarks",
-                "aircraft24bitHexAddresses",
-              ]}
+        <Paper sx={{ p: 2 }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2 }}>
+            <TextField
+              fullWidth
               placeholder="Search"
-              addonAfter={<WhatCanISearchFor />}
+              value={inputValue}
+              onChange={handleChange}
+              variant="outlined"
+              size="small"
             />
-            <ReactiveList
-              componentId="results"
-              pagination={true}
-              react={{
-                and: ["searchbox"],
-              }}
-              dataField="hexId"
-              size={5}
-              defaultQuery={() => ({ track_total_hits: true })}
-              render={({ data, error }) => (
-                <Box sx={gridContainer}>
-                  {error && <Alert severity="error">Error: {error}</Alert>}
-                  {data.map((item: BeaconSearchItem) => {
-                    const result = parseBeaconSearchItem(item);
-                    return <ResultCard result={result} key={result._id} />;
-                  })}
-                </Box>
-              )}
-            />
-          </ReactiveBase>
+            <WhatCanISearchFor />
+          </Box>
+          {error && <Alert severity="error">Search error: {error}</Alert>}
+          {totalElements > 0 && (
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+              Showing {from} to {to} of {totalElements} results
+            </Typography>
+          )}
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: "repeat(5, 1fr)",
+              gap: 2.5,
+            }}
+          >
+            {results.map((result) => (
+              <ResultCard result={result} key={result._id} />
+            ))}
+          </Box>
+          {totalPages > 1 && (
+            <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
+              <Pagination
+                count={totalPages}
+                page={page + 1}
+                onChange={(_e, value) => setPage(value - 1)}
+                color="primary"
+              />
+            </Box>
+          )}
         </Paper>
       </PageContent>
     </div>
   );
 }
-
-const gridContainer = {
-  display: "grid",
-  gridTemplateColumns: "repeat(5, 1fr)",
-  gridGap: 20,
-};

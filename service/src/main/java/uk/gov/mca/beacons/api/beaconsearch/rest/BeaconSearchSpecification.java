@@ -75,6 +75,25 @@ public class BeaconSearchSpecification {
     return null;
   }
 
+  public static @Nullable Specification<BeaconSearchEntity> hasFullTextTerm(
+    String term
+  ) {
+    if (!StringUtils.hasText(term)) {
+      return null;
+    }
+    return (root, query, cb) ->
+      cb.or(
+        likeLower(cb, root.get("hexId"), term),
+        likeLower(cb, root.get("cospasSarsatNumber"), term),
+        likeLower(cb, root.get("vesselNames"), term),
+        likeLower(cb, root.get("vesselCallsigns"), term),
+        likeLower(cb, root.get("vesselMmsiNumbers"), term),
+        likeLower(cb, root.get("registrationMarks"), term),
+        likeLower(cb, root.get("aircraft24bitHexAddresses"), term),
+        likeLower(cb, root.get("manufacturerSerialNumber"), term)
+      );
+  }
+
   public static Specification<BeaconSearchEntity> hasMigratedStatus() {
     return (root, query, cb) -> cb.equal(root.get("beaconStatus"), "MIGRATED");
   }

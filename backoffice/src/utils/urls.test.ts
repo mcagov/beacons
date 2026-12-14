@@ -1,27 +1,4 @@
-import { searchUrl, serviceUrl } from "./urls";
-
-describe("searchUrl()", () => {
-  it("when running on localhost, return localhost:8081", () => {
-    const deployedHostname = "localhost";
-    const url = searchUrl(deployedHostname);
-
-    expect(url).toBe("http://localhost:8081/api/search/");
-  });
-
-  it("when running on dev, return search.dev.406beacons.com", () => {
-    const deployedHostname = "dev.406beacons.com";
-    const url = searchUrl(deployedHostname);
-
-    expect(url).toBe("https://dev.406beacons.com/api/search/");
-  });
-
-  it("when running on production, return search.register-406-beacons.service.gov.uk", () => {
-    const deployedHostname = "register-406-beacons.service.gov.uk";
-    const url = searchUrl(deployedHostname);
-
-    expect(url).toBe("https://register-406-beacons.service.gov.uk/api/search/");
-  });
-});
+import { serviceUrl } from "./urls";
 
 describe("serviceUrl()", () => {
   it("when running on localhost, return localhost:8080/spring-api", () => {

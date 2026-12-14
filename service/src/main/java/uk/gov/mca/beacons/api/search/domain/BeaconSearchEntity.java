@@ -2,6 +2,7 @@ package uk.gov.mca.beacons.api.search.domain;
 
 import java.time.OffsetDateTime;
 import java.util.UUID;
+import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Table;
@@ -34,4 +35,14 @@ public class BeaconSearchEntity {
   private String manufacturerSerialNumber;
   private String cospasSarsatNumber;
   private String mainUseName;
+  private String vesselCallsigns;
+  private String vesselMmsiNumbers;
+
+  @Column(name = "aircraft_24bit_hex_addresses")
+  private String aircraft24bitHexAddresses;
+
+  private String useEnvironments;
+
+  @Column(name = "is_legacy")
+  private Boolean legacy;
 }

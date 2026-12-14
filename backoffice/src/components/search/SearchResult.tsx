@@ -1,4 +1,3 @@
-import { ResultCard } from "@appbaseio/reactivesearch";
 import {
   AirplanemodeActive,
   Anchor,
@@ -6,7 +5,7 @@ import {
   Landscape,
   Podcasts,
 } from "@mui/icons-material";
-import { Chip } from "@mui/material";
+import { Card, CardContent, Chip } from "@mui/material";
 import React from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { BeaconStatus } from "../../entities/BeaconStatus";
@@ -14,32 +13,32 @@ import { UseEnvironment } from "../../entities/UseEnvironment";
 
 export const SearchResult = ({ item }: { item: any }): JSX.Element => {
   return (
-    <ResultCard key={item._id}>
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          alignContent: "center",
-          height: "100%",
-          gap: "0.5rem",
-        }}
-      >
-        <Chip
-          label={item.hexId}
-          icon={<Podcasts />}
-          component={RouterLink}
-          to={(item.isLegacy ? "/legacy-beacons/" : "/beacons/") + item.id}
-          clickable
-        />
-        {exists(item.beaconUses) && (
-          <Environments
-            environments={item.beaconUses.map(
-              (use: { environment: any }) => use.environment,
-            )}
+    <Card key={item.id}>
+      <CardContent>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            alignContent: "center",
+            height: "100%",
+            gap: "0.5rem",
+          }}
+        >
+          <Chip
+            label={item.hexId}
+            icon={<Podcasts />}
+            component={RouterLink}
+            to={(item.isLegacy ? "/legacy-beacons/" : "/beacons/") + item.id}
+            clickable
           />
-        )}
-        <ResultCard.Description>
+          {exists(item.beaconUses) && (
+            <Environments
+              environments={item.beaconUses.map(
+                (use: { environment: any }) => use.environment,
+              )}
+            />
+          )}
           <table style={{ textAlign: "left" }}>
             <tbody>
               {item.cospasSarsatNumber && (
@@ -80,10 +79,10 @@ export const SearchResult = ({ item }: { item: any }): JSX.Element => {
               )}
             </tbody>
           </table>
-        </ResultCard.Description>
-        <StatusBar status={item.beaconStatus} />
-      </div>
-    </ResultCard>
+          <StatusBar status={item.beaconStatus} />
+        </div>
+      </CardContent>
+    </Card>
   );
 };
 

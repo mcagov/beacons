@@ -63,6 +63,16 @@ public class BeaconSpecificationSearchService {
     return results.getContent().isEmpty() ? Page.empty(pageable) : results;
   }
 
+  public Page<BeaconSearchEntity> findBeaconsByTerm(
+    String term,
+    Pageable pageable
+  ) {
+    Specification<BeaconSearchEntity> spec = Specification.where(
+      BeaconSearchSpecification.hasFullTextTerm(term)
+    );
+    return beaconSearchSpecificationRepository.findAll(spec, pageable);
+  }
+
   public List<BeaconSearchDTO> findAllByAccountHolderIdAndEmail(
     String email,
     UUID accountHolderId,
