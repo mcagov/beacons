@@ -246,7 +246,7 @@ resource "aws_ecs_task_definition" "service" {
       ], var.enable_opensearch ? [{
         name : "OPENSEARCH_ENDPOINT",
         value : aws_elasticsearch_domain.opensearch[0].endpoint
-    }] : [{
+        }] : [{
         name : "SPRING_AUTOCONFIGURE_EXCLUDE",
         value : "org.springframework.boot.autoconfigure.data.elasticsearch.ElasticsearchRepositoriesAutoConfiguration,org.springframework.boot.autoconfigure.data.elasticsearch.ElasticsearchDataAutoConfiguration"
     }]),
