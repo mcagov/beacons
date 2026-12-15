@@ -248,7 +248,7 @@ resource "aws_ecs_task_definition" "service" {
         value : aws_elasticsearch_domain.opensearch[0].endpoint
         }] : [{
         name : "SPRING_AUTOCONFIGURE_EXCLUDE",
-        value : "org.springframework.boot.autoconfigure.data.elasticsearch.ElasticsearchRepositoriesAutoConfiguration,org.springframework.boot.autoconfigure.data.elasticsearch.ElasticsearchDataAutoConfiguration"
+        value : "org.springframework.boot.autoconfigure.elasticsearch.ElasticsearchRestClientAutoConfiguration,org.springframework.boot.autoconfigure.data.elasticsearch.ElasticsearchRepositoriesAutoConfiguration,org.springframework.boot.autoconfigure.data.elasticsearch.ElasticsearchDataAutoConfiguration"
     }]),
     logConfiguration : {
       "logDriver" : "awslogs",
