@@ -148,6 +148,8 @@ resource "aws_security_group" "vpc_endpoints" {
   description = "Allows inbound access from the ECS tasks"
   vpc_id      = aws_vpc.main.id
 
+  depends_on = [aws_security_group.opensearch_proxy]
+
   ingress {
     protocol        = "tcp"
     from_port       = 443

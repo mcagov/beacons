@@ -3,6 +3,7 @@ package uk.gov.mca.beacons.api.search.jobs.rest;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.batch.core.launch.JobExecutionNotRunningException;
 import org.springframework.batch.core.launch.NoSuchJobExecutionException;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import uk.gov.mca.beacons.api.exceptions.ResourceNotFoundException;
@@ -11,6 +12,11 @@ import uk.gov.mca.beacons.api.search.jobs.JobService;
 @RestController
 @RequestMapping("/spring-api/search/job")
 @Tag(name = "Job Controller")
+@ConditionalOnProperty(
+  name = "opensearch.enabled",
+  havingValue = "true",
+  matchIfMissing = true
+)
 public class JobController {
 
   private final JobService jobService;
