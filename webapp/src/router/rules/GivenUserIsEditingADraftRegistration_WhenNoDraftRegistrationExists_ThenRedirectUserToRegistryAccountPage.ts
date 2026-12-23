@@ -52,7 +52,7 @@ export class GivenUserIsEditingADraftRegistration_WhenNoDraftRegistrationExists_
   }
 
   private reloadPage() {
-    return redirectUserTo(this.context.req.url);
+    return redirectUserTo(this.context.resolvedUrl);
   }
 
   private cookieId(): string {

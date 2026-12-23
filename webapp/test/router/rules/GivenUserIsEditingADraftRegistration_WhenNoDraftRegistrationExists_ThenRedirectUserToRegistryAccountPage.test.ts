@@ -102,15 +102,16 @@ describe("GivenUserIsEditingADraftRegistration_WhenNoDraftRegistrationExists_The
       });
     });
 
-    it("when there is a cookie set it creates a blank DraftRegistration and reloads the current page", async () => {
+    it("when there is a cookie set it creates a blank DraftRegistration and reloads the current page, not its Next.js data URL", async () => {
       const context = {
         req: {
-          url: "current-page-url",
+          url: "/_next/data/build-id/current-page.json",
           method: "GET",
           cookies: {
             [formSubmissionCookieId]: "test-draft-registration-id",
           },
         } as Partial<IncomingMessage>,
+        resolvedUrl: "/current-page",
         container: {
           saveDraftRegistration: jest.fn(),
           draftRegistrationGateway: {
@@ -134,7 +135,7 @@ describe("GivenUserIsEditingADraftRegistration_WhenNoDraftRegistrationExists_The
       );
       expect(result).toMatchObject({
         redirect: {
-          destination: "current-page-url",
+          destination: "/current-page",
         },
       });
     });

@@ -45,6 +45,6 @@ export class GivenUserHasNotStartedUpdatingARegistration_ThenSaveRegistrationToC
 
     setCookie(this.context.res, formSubmissionCookieId, this.registrationId);
 
-    return redirectUserTo(this.context.req.url);
+    return redirectUserTo(this.context.resolvedUrl);
   }
 }

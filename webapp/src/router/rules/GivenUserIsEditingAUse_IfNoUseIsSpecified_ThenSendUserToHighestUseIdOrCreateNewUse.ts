@@ -36,11 +36,11 @@ export class GivenUserIsEditingAUse_IfNoUseIsSpecified_ThenSendUserToHighestUseI
   private async sendUserToHighestUseId(): Promise<
     GetServerSidePropsResult<any>
   > {
-    const urlHasQueryParams = this.context.req.url.includes("?");
+    const urlHasQueryParams = this.context.resolvedUrl.includes("?");
 
     if (urlHasQueryParams) {
       return redirectUserTo(
-        this.context.req.url +
+        this.context.resolvedUrl +
           queryParams({
             useId: (await this.draftRegistration()).uses.length - 1,
           }).replace("?", "&"),
@@ -48,7 +48,7 @@ export class GivenUserIsEditingAUse_IfNoUseIsSpecified_ThenSendUserToHighestUseI
     }
 
     return redirectUserTo(
-      this.context.req.url +
+      this.context.resolvedUrl +
         queryParams({
           useId: (await this.draftRegistration()).uses.length - 1,
         }),
@@ -64,7 +64,7 @@ export class GivenUserIsEditingAUse_IfNoUseIsSpecified_ThenSendUserToHighestUseI
       this.context.req.cookies[formSubmissionCookieId],
     );
 
-    return redirectUserTo(this.context.req.url + queryParams({ useId: 0 }));
+    return redirectUserTo(this.context.resolvedUrl + queryParams({ useId: 0 }));
   }
 
   private async draftRegistration(): Promise<DraftRegistration> {
