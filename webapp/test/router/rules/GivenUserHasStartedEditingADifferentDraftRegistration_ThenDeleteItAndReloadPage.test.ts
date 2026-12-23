@@ -170,7 +170,7 @@ describe("GivenUserHasStartedEditingADifferentDraftRegistration_ThenDeleteItAndR
       );
     });
 
-    it("reloads the page when deleted", async () => {
+    it("reloads the page, not its Next.js data URL, when deleted", async () => {
       const existingDraftRegistrationId =
         "a-draft-registration-id-from-a-flow-the-user-is-no-longer-on";
       const context: BeaconsGetServerSidePropsContext = {
@@ -178,8 +178,9 @@ describe("GivenUserHasStartedEditingADifferentDraftRegistration_ThenDeleteItAndR
           cookies: {
             [formSubmissionCookieId]: existingDraftRegistrationId,
           },
-          url: "the-current-page",
+          url: "/_next/data/build-id/current-page.json",
         },
+        resolvedUrl: "/current-page",
         container: {
           deleteDraftRegistration: jest.fn(),
           getAccountHolderId: jest.fn(),
@@ -198,7 +199,7 @@ describe("GivenUserHasStartedEditingADifferentDraftRegistration_ThenDeleteItAndR
 
       const props = (await rule.action()) as any;
 
-      expect(props.redirect.destination).toEqual("the-current-page");
+      expect(props.redirect.destination).toEqual("/current-page");
     });
   });
 });

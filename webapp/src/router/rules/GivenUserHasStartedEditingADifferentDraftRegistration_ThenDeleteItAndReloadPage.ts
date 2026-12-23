@@ -46,7 +46,7 @@ export class GivenUserHasStartedEditingADifferentDraftRegistration_ThenDeleteItA
 
     clearFormSubmissionCookie(this.context);
 
-    return redirectUserTo(this.context.req.url);
+    return redirectUserTo(this.context.resolvedUrl);
   }
 
   private thereIsNoDraftRegistrationCookieSet() {

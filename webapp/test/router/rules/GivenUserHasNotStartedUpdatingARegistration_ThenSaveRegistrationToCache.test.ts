@@ -205,7 +205,7 @@ describe("GivenUserHasNotStartedUpdatingARegistration_ThenSaveRegistrationToCach
       );
     });
 
-    it("reloads same page once DraftRegistration has been saved to cache", async () => {
+    it("reloads the page, not its Next.js data URL, once DraftRegistration has been saved to cache", async () => {
       const registration = {
         id: v4(),
       };
@@ -216,8 +216,9 @@ describe("GivenUserHasNotStartedUpdatingARegistration_ThenSaveRegistrationToCach
           saveDraftRegistration: jest.fn(),
         },
         req: {
-          url: "page-url",
+          url: "/_next/data/build-id/current-page.json",
         },
+        resolvedUrl: "/current-page",
         res: {
           setHeader: jest.fn(),
         },
@@ -233,7 +234,7 @@ describe("GivenUserHasNotStartedUpdatingARegistration_ThenSaveRegistrationToCach
       expect(props).toMatchObject({
         redirect: {
           statusCode: 303,
-          destination: context.req.url,
+          destination: "/current-page",
         },
       });
     });

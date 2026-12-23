@@ -59,11 +59,12 @@ describe("GivenUserIsEditingAUse_IfNoUseIsSpecified_ThenSendUserToHighestUseIdOr
             .mockResolvedValue(draftRegistrationWithUses),
         },
         req: {
-          url: "current-page-url",
+          url: "/_next/data/build-id/current-page.json",
           cookies: {
             [formSubmissionCookieId]: "test-draft-registration-id",
           },
         },
+        resolvedUrl: "/current-page",
       };
       const rule =
         new GivenUserIsEditingAUse_IfNoUseIsSpecified_ThenSendUserToHighestUseIdOrCreateNewUse(
@@ -74,7 +75,7 @@ describe("GivenUserIsEditingAUse_IfNoUseIsSpecified_ThenSendUserToHighestUseIdOr
 
       expect(result).toMatchObject({
         redirect: {
-          destination: "current-page-url?useId=1",
+          destination: "/current-page?useId=1",
         },
       });
     });
@@ -89,11 +90,12 @@ describe("GivenUserIsEditingAUse_IfNoUseIsSpecified_ThenSendUserToHighestUseIdOr
           addNewUseToDraftRegistration: jest.fn(),
         },
         req: {
-          url: "current-page-url",
+          url: "/_next/data/build-id/current-page.json",
           cookies: {
             [formSubmissionCookieId]: "test-draft-registration-id",
           },
         },
+        resolvedUrl: "/current-page",
       };
       const rule =
         new GivenUserIsEditingAUse_IfNoUseIsSpecified_ThenSendUserToHighestUseIdOrCreateNewUse(
@@ -107,7 +109,7 @@ describe("GivenUserIsEditingAUse_IfNoUseIsSpecified_ThenSendUserToHighestUseIdOr
       ).toHaveBeenCalledWith("test-draft-registration-id");
       expect(result).toMatchObject({
         redirect: {
-          destination: "current-page-url?useId=0",
+          destination: "/current-page?useId=0",
         },
       });
     });
