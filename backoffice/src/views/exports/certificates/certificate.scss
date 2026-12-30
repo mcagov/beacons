@@ -18,7 +18,9 @@
     }
 
     &.note {
-      margin-right: 10px;
+      display: block;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
   }
 

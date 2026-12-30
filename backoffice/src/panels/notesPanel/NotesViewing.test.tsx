@@ -19,6 +19,16 @@ describe("NotesViewing", () => {
     }
   });
 
+  it("preserves line breaks in the note text", () => {
+    const text = "Line one\nLine two\n\nLine four";
+    render(<NotesViewing notes={[{ ...notesFixture[0], text } as INote]} />);
+
+    const noteCell = screen.getByText(/Line one/);
+
+    expect(noteCell.textContent).toBe(text);
+    expect(noteCell).toHaveStyle({ whiteSpace: "pre-wrap" });
+  });
+
   it("displays the noNotesMessage if there are no notes for a record", async () => {
     render(<NotesViewing notes={[]} />);
 

@@ -52,7 +52,11 @@ export const NotesViewing: FunctionComponent<INotesViewingProps> = ({
               <TableRow key={note.id}>
                 <TableCell>{formatDateLong(note.createdDate)}</TableCell>
                 <TableCell>{titleCase(note.type)}</TableCell>
-                <TableCell>{note.text}</TableCell>
+                <TableCell
+                  sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+                >
+                  {note.text}
+                </TableCell>
                 <TableCell>{note.fullName}</TableCell>
                 <TableCell>
                   <Stack direction="row" spacing={1}>
