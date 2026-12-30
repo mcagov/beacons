@@ -16,13 +16,17 @@ resource "aws_wafv2_web_acl" "main" {
     priority = 1
 
     override_action {
-      count {}
+      none {}
     }
 
     statement {
       managed_rule_group_statement {
         name        = "AWSManagedRulesCommonRuleSet"
         vendor_name = "AWS"
+
+        excluded_rule {
+          name = "SizeRestrictions_BODY"
+        }
       }
     }
 
@@ -38,7 +42,7 @@ resource "aws_wafv2_web_acl" "main" {
     priority = 2
 
     override_action {
-      count {}
+      none {}
     }
 
     statement {
@@ -60,7 +64,7 @@ resource "aws_wafv2_web_acl" "main" {
     priority = 3
 
     override_action {
-      count {}
+      none {}
     }
 
     statement {
@@ -82,7 +86,7 @@ resource "aws_wafv2_web_acl" "main" {
     priority = 4
 
     override_action {
-      count {}
+      none {}
     }
 
     statement {
